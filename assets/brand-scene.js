@@ -11,10 +11,10 @@ const ctx=dustCanvas.getContext('2d');
 let width=1,height=1,time=0,last=0,frame=0,paused=reduced.matches,model=null;
 let pointerX=0,pointerY=0,px=0,py=0,turnX=0,turnY=0,drag=null;
 let seed=629;const random=()=>{seed=seed*16807%2147483647;return(seed-1)/2147483646;};
-const particles=Array.from({length:mobile?95:180},()=>({x:random(),y:random(),depth:.2+random()*.8,size:.3+random()*1.25,phase:random()*Math.PI*2,speed:.004+random()*.009}));
+const particles=Array.from({length:mobile?35:65},()=>({x:random(),y:random(),depth:.2+random()*.8,size:.3+random()*1.25,phase:random()*Math.PI*2,speed:.004+random()*.009}));
 const sprite=document.createElement('canvas');sprite.width=sprite.height=32;
 const brush=sprite.getContext('2d');
-if(brush){const glow=brush.createRadialGradient(16,16,0,16,16,16);glow.addColorStop(0,'#fff5cc');glow.addColorStop(.13,'#edcb88');glow.addColorStop(.4,'#c9984b60');glow.addColorStop(1,'#c9984b00');brush.fillStyle=glow;brush.fillRect(0,0,32,32);}
+if(brush){const glow=brush.createRadialGradient(16,16,0,16,16,16);glow.addColorStop(0,'#edf2ff');glow.addColorStop(.13,'#c4d1e6');glow.addColorStop(.4,'#879ab760');glow.addColorStop(1,'#879ab700');brush.fillStyle=glow;brush.fillRect(0,0,32,32);}
 world.dataset.renderer='image';
 function updateControl(){
   world.dataset.motion=paused||document.hidden?'paused':'playing';
@@ -23,11 +23,11 @@ function updateControl(){
 }
 function draw(){
   px+=(pointerX-px)*.055;py+=(pointerY-py)*.055;
-  const breath=1+Math.sin(time*.68)*.018;
+  const breath=1+Math.sin(time*.38)*.005;
   const x=turnX+py*.09+Math.sin(time*.29)*.035;
-  const y=turnY+px*.14+Math.sin(time*.2)*.12;
-  const lift=Math.sin(time*.53)*7;
-  // The Runway render remains an immediate, responsive fallback without WebGL.
+  const y=turnY+px*.14+Math.sin(time*.16)*.07;
+  const lift=Math.sin(time*.42)*4;
+  // The approved coin image is the immediate fallback on devices without WebGL.
   poster.style.transform=`translate3d(${px*7}px,${lift}px,0) rotateX(${-x*57.3}deg) rotateY(${Math.sin(y)*13}deg) rotateZ(${Math.sin(time*.17)*1.2}deg) scale(${breath})`;
   if(model)model.draw({time,rotationX:x,rotationY:y,breath});
   if(!ctx)return;
@@ -73,7 +73,7 @@ stage.addEventListener('pointerdown',event=>{
 });
 stage.addEventListener('pointermove',event=>{
   if(!drag||drag.id!==event.pointerId)return;
-  turnY=drag.turnY+(event.clientX-drag.x)*.008;
+  turnY=Math.max(-1.15,Math.min(1.15,drag.turnY+(event.clientX-drag.x)*.006));
   turnX=Math.max(-.65,Math.min(.65,drag.turnX+(event.clientY-drag.y)*.005));
   if(paused)draw();
 },{passive:true});
@@ -83,8 +83,8 @@ stage.addEventListener('keydown',event=>{
   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(event.key))return;
   event.preventDefault();
   if(event.key==='Home'){turnX=turnY=0;}
-  else if(event.key==='ArrowLeft')turnY-=.15;
-  else if(event.key==='ArrowRight')turnY+=.15;
+  else if(event.key==='ArrowLeft')turnY=Math.max(-1.15,turnY-.15);
+  else if(event.key==='ArrowRight')turnY=Math.min(1.15,turnY+.15);
   else turnX=Math.max(-.65,Math.min(.65,turnX+(event.key==='ArrowUp'?-.1:.1)));
   if(paused)draw();
 });
@@ -97,7 +97,7 @@ async function loadModel(){
   try{
     const context=canvas.getContext('webgl2',{alpha:true,antialias:!mobile,powerPreference:'low-power'});
     if(!context)return;
-    const {createCoinModel}=await import('./coin-model.js');
+    const {createCoinModel}=await import('./minted-coin.js?v=au2');
     const view=await createCoinModel(canvas,context,mobile);
     if(context.isContextLost())return;
     model=view;model.resize(stage.clientWidth,stage.clientHeight);draw();

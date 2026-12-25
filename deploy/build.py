@@ -7,13 +7,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC_FILES = (
     "index.html", "CNAME", ".nojekyll",
-    "assets/brand-scene.js", "assets/coin-model.js", "assets/experience.js",
+    "assets/brand-scene.js", "assets/minted-coin.js", "assets/experience.js",
     "assets/vendor/three.module.js", "assets/vendor/three.core.js",
-    "assets/vendor/GLTFLoader.js", "assets/vendor/BufferGeometryUtils.js", "assets/vendor/SkeletonUtils.js",
     "assets/vendor/THREE-LICENSE.txt",
     "assets/audio/breath-of-gold.mp3",
-    "assets/brand/coin.webp", "assets/brand/aura.webp", "assets/brand/aura-mobile.webp", "assets/brand/mark.svg",
-    "assets/brand/auruah-coin.glb",
+    "assets/brand/coin-au.webp", "assets/brand/au-mark.svg",
 )
 
 def main():

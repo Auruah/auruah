@@ -27,3 +27,11 @@ https://auruah.com — 이미지, 실제 3D 코인과 사운드로 구성한 전
 검증 후 main에 커밋하고 `bash deploy/deploy.sh`를 실행하면 GitHub Pages로 자동 배포됩니다. 루트 `CNAME`은 `auruah.com`을 유지합니다. `.env`, 배포 키, 원본 자산은 공개하지 않습니다. 인증 및 운영 안내는 [deploy/README.md](deploy/README.md)를 확인하세요.
 
 Three.js 공식 npm 패키지 0.188.0의 코어와 GLTFLoader, BufferGeometryUtils, SkeletonUtils를 로컬로 제공합니다. 애드온의 import 경로만 같은 폴더에 맞췄으며 MIT 라이선스는 `assets/vendor/THREE-LICENSE.txt`에 포함합니다. 이전 단계에서 Sound로 생성한 오디오를 유지합니다.
+
+## Au coin homepage
+
+The current homepage uses the approved Au / AURUAH coin artwork, the repeating RUAH = AURUM rim inscription, and a locally constructed Three.js coin body with reeded edges. The artwork is mapped onto the face to preserve its lettering and surface detail. The default presentation is gray/silver (`data-metal="silver"` on the HTML root); `gold` retains the original artwork colors.
+
+The approved artwork is `assets/brand/coin-au.webp`. WebGL-capable devices render the local coin mesh; other devices display the same artwork with CSS perspective motion. Drag and arrow keys tilt the coin, Home resets its orientation. Motion respects reduced-motion preferences. Audio attempts autoplay, falls back to the first user interaction when blocked, and retains manual mute for the page session.
+
+Only files listed in `deploy/build.py` enter the Pages artifact. Earlier concept images and 3D models remain preserved in the repository but are excluded from the current published build.
