@@ -6,3 +6,5 @@ _site/
 *.log
 __pycache__/
 deploy/keys/
+
+.audio-source/

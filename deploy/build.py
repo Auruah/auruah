@@ -5,7 +5,13 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PUBLIC_FILES = ("index.html", "CNAME", ".nojekyll")
+PUBLIC_FILES = (
+    "index.html", "CNAME", ".nojekyll",
+    "assets/gold-scene.js", "assets/gold-software.js", "assets/experience.js",
+    "assets/vendor/three.module.js", "assets/vendor/three.core.js",
+    "assets/vendor/THREE-LICENSE.txt",
+    "assets/audio/breath-of-gold.mp3",
+)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -21,6 +27,7 @@ def main():
             raise SystemExit(f"Missing or invalid public file: {name}")
     output.mkdir(parents=True)
     for name in PUBLIC_FILES:
+        (output / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / name, output / name)
     print(f"Public site prepared: {output}")
 
