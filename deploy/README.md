@@ -22,7 +22,7 @@
 
 `.env`는 로그인 권한을 만들지 않습니다. GitHub Pages는 SSH로 접속하는 서버가 아니며 별도 서버 비밀번호가 필요하지 않습니다. 자동 배포는 GitHub Actions의 일시적인 GITHUB_TOKEN과 OIDC를 사용하므로 개인 토큰을 저장소나 HTML에 넣지 않습니다.
 
-로컬 push에는 Auruah/auruah 쓰기 권한이 있는 계정의 Git 인증이 필요합니다. 기존 인증이 없다면 `gh auth login --hostname github.com --git-protocol https --web`과 `gh auth setup-git --hostname github.com`으로 공식 CLI 인증 저장소를 사용하세요. Chrome 로그인과 터미널 인증은 별개입니다. 다른 저장소의 계정 설정을 임의로 교체하지 마세요.
+이 컴퓨터의 로컬 push는 아래에 설명된 저장소 전용 SSH 배포 키를 사용합니다. Chrome 로그인이나 GitHub CLI 계정 전환 없이 `bash deploy/deploy.sh`로 배포할 수 있습니다. 다른 컴퓨터에서 작업할 때에는 해당 컴퓨터의 저장소 접근 인증을 별도로 준비하세요. 다른 저장소의 전역 Git/CLI 인증 설정은 유지합니다.
 
 ## 수정 후 배포
 
@@ -42,6 +42,8 @@
 
 ## 이 컴퓨터의 전용 배포 키
 
-`deploy/keys/auruah_ed25519`에 이 저장소 전용 개인 키를 보관하며 Git과 배포에서 제외합니다. `.env`에는 키의 경로만 기록합니다. 공개 키는 GitHub의 Auruah/auruah → Settings → Deploy keys에 쓰기 권한으로 등록해야 합니다. 등록은 사용자의 확인을 받은 뒤 진행합니다. 등록 후 이 컴퓨터에서 브라우저 로그인 없이 push할 수 있습니다.
+`deploy/keys/auruah_ed25519`에 이 저장소 전용 개인 키를 보관하며 Git과 배포에서 제외합니다. `.env`에는 키의 경로만 기록합니다. 공개 키는 2026-12-24에 사용자 승인으로 GitHub의 Auruah/auruah → Settings → Deploy keys에 `AURUAH local deploy — 2026-12-24`라는 이름으로 등록했습니다. 권한은 이 저장소의 읽기/쓰기이며, 이 컴퓨터에서 브라우저 로그인 없이 push할 수 있습니다.
+
+로컬 작업 위치는 `/home/ben/Projects/Auruah/website`입니다. 이후 작업은 이 폴더에서 `git pull --ff-only`로 최신 상태를 확인한 후 수정·검증·커밋하고 `bash deploy/deploy.sh`를 실행합니다. main에 새 커밋이 push되면 GitHub Actions가 자동으로 https://auruah.com 을 배포합니다. 배포 키가 취소되거나 이 컴퓨터의 키 파일이 없어지면 새 인증 설정이 필요합니다.
 
 HTTPS origin은 유지하고 push URL은 `git@github.com:Auruah/auruah.git`으로 설정합니다. `deploy/ssh.sh`는 해당 키만 사용하며 GitHub 공식 HTTPS API에서 확인한 호스트 키와 일치하는 서버에만 연결합니다. 다른 계정의 전역 Git/CLI 인증은 변경하지 않습니다. 새 컴퓨터로 이동할 때 개인 키를 공개 저장소에 복사하지 말고 별도 인증을 준비하세요.
