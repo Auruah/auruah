@@ -34,7 +34,7 @@
 
 ## 배포 파일 범위
 
-`python3 deploy/build.py --output 새출력폴더`는 `index.html`, `CNAME`, `.nojekyll`과 명시된 Three.js 모듈, 3D·오디오 컨트롤 스크립트, 라이선스, 최종 MP3만 복사합니다. 출력 폴더가 이미 있으면 중단하며 기존 파일을 삭제하지 않습니다. `.env`, 개인 키, `.audio-source/` 원본, Git 메타데이터, 운영 문서는 배포하지 않습니다.
+`python3 deploy/build.py --output 새출력폴더`는 `index.html`, `CNAME`, `.nojekyll`과 명시된 Three.js 코어·GLTF 로더, 3D·오디오 컨트롤 스크립트, 라이선스, 최종 MP3, 최적화된 코인·배경 이미지와 GLB 모델만 복사합니다. 출력 폴더가 이미 있으면 중단하며 기존 파일을 삭제하지 않습니다. `.env`, 개인 키, `.audio-source/` 및 `.design-source/` 원본, Git 메타데이터, 운영 문서는 배포하지 않습니다.
 
 ## DNS
 

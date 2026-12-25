@@ -10,6 +10,7 @@
   const update=()=>{
     const playing=!player.paused;
     button.setAttribute('aria-pressed',String(playing));
+    button.dataset.waiting=String(waitingForGesture);
     if(busy)button.setAttribute('aria-busy','true');
     else button.removeAttribute('aria-busy');
     label.textContent=playing?'사운드 끄기':busy?'사운드 준비 중':waitingForGesture?'터치로 재생':'사운드 켜기';
