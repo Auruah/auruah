@@ -4,8 +4,8 @@
   const label=document.querySelector('#sound-label');
   const status=document.querySelector('#audio-status');
   if(!player||!button)return;
-  let requested=true,busy=false,waitingForGesture=false,suspended=false,attempt=0;
-  player.volume=.35;
+  let requested=true,busy=false,waitingForGesture=false,suspended=false,scenePaused=false,hasPlayed=false,attempt=0;
+  player.volume=.7;
   button.hidden=false;
   const update=()=>{
     const playing=!player.paused;
@@ -19,13 +19,15 @@
     attempt++;busy=false;player.pause();update();
   };
   const start=async()=>{
-    if(!requested||busy||document.hidden||suspended)return;
+    if(!requested||busy||document.hidden||suspended||scenePaused)return;
     const current=++attempt;
     busy=true;waitingForGesture=false;update();
     try{
+      document.dispatchEvent(new CustomEvent('auruah:audio-sync',{detail:{first:!hasPlayed}}));
       await player.play();
       if(current!==attempt)return;
-      status.textContent='금의 숨결 배경 사운드를 재생합니다.';
+      hasPlayed=true;
+      status.textContent='AURUAH 공개 티저 사운드를 재생합니다.';
     }catch(error){
       if(current!==attempt)return;
       if(error.name==='NotAllowedError'){
@@ -52,7 +54,7 @@
   document.addEventListener('touchend',startOnInteraction,{passive:true});
   document.addEventListener('keydown',startOnInteraction);
   player.addEventListener('play',()=>{
-    if(!requested||document.hidden||suspended){pause();return;}
+    if(!requested||document.hidden||suspended||scenePaused){pause();return;}
     update();
   });
   player.addEventListener('pause',()=>{update();status.textContent='배경 사운드를 일시정지했습니다.';});
@@ -63,5 +65,7 @@
   });
   window.addEventListener('pagehide',()=>{suspended=true;pause();});
   window.addEventListener('pageshow',()=>{suspended=false;start();});
+  document.addEventListener('auruah:pause',event=>{scenePaused=event.detail.paused;if(scenePaused)pause();else start();});
+  document.addEventListener('auruah:replay',()=>{pause();player.currentTime=0;scenePaused=false;start();});
   start();
 })();

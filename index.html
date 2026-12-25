@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#06070a">
+  <meta name="theme-color" content="#050403">
   <title>AURUAH</title>
   <meta name="description" content="AURUAH · RUAH = AURUM">
   <link rel="canonical" href="https://auruah.com/">
@@ -16,54 +16,57 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand/au-mark.svg">
   <link rel="preload" as="image" href="assets/brand/coin-au.webp" fetchpriority="high">
   <style>
-    :root{color-scheme:dark;--ink:#06070a;--metal:#dbc398;--glow:217,184,121;--poster-filter:none}
-    :root[data-metal="gold"]{--metal:#dbc398;--glow:217,184,121;--poster-filter:none}
+    :root{color-scheme:dark;--ink:#050403;--metal:#d8bc82;--glow:226,173,73}
     *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--ink)}body{overflow:hidden;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent}button{font:inherit}button,[tabindex]{touch-action:manipulation}button:focus-visible,.coin-stage:focus-visible{outline:1px solid var(--metal);outline-offset:6px}button[hidden]{display:none!important}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-    .world{position:relative;isolation:isolate;width:100%;height:100svh;height:100dvh;min-height:280px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#151a2270,transparent 61%),var(--ink)}
-    .atmosphere,.vignette,.dust{position:absolute;inset:0;pointer-events:none}
-    .atmosphere{background:conic-gradient(from 128deg at 15% -15%,transparent 0deg,rgba(var(--glow),.045) 13deg,transparent 29deg),radial-gradient(ellipse at 72% 60%,rgba(var(--glow),.035),transparent 54%);animation:atmosphere 14s ease-in-out infinite alternate}
-    .orbit{position:absolute;width:min(82vw,104vh);aspect-ratio:1;left:50%;top:47%;transform:translate(-50%,-50%) rotate(-28deg);border-radius:50%;border:1px solid rgba(var(--glow),.045);pointer-events:none}
-    .orbit::after{content:"";position:absolute;inset:6%;border:1px solid rgba(var(--glow),.025);border-radius:50%}
-    .halo{position:absolute;width:min(78vw,94vh);aspect-ratio:1;left:50%;top:47%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(var(--glow),.06),transparent 65%);filter:blur(30px);pointer-events:none;animation:halo-breath 11s ease-in-out infinite}
-    .coin-stage{position:absolute;width:min(82dvh,72vw,920px);aspect-ratio:1;left:50%;top:47%;transform:translate(-50%,-50%);perspective:1400px;touch-action:none;cursor:grab;z-index:2;border-radius:50%}
-    .coin-stage:active{cursor:grabbing}.coin-poster,.coin-canvas{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-    .coin-poster{object-fit:contain;filter:var(--poster-filter);mask-image:radial-gradient(ellipse closest-side at 49% 48%,#000 87%,transparent 100%);transform-style:preserve-3d;will-change:transform;transition:opacity 1s ease;animation:coin-arrive 1.8s cubic-bezier(.2,.6,.3,1) both}
-    .coin-canvas{opacity:0;transition:opacity 1.1s ease}.coin-stage.model-ready .coin-canvas{opacity:1}.coin-stage.model-ready .coin-poster{opacity:0;animation:none}
-    .coin-shadow{position:absolute;left:50%;top:85%;width:min(46vw,480px);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(var(--glow),.22),transparent);box-shadow:0 0 33px 9px rgba(var(--glow),.04);pointer-events:none}
-    .dust{width:100%;height:100%;z-index:3;opacity:.4}
-    .vignette{z-index:4;box-shadow:inset 0 0 10vw 3vw #0007;background:linear-gradient(180deg,#0003,transparent 25%,transparent 74%,#0008)}
-    .controls{position:absolute;right:max(28px,env(safe-area-inset-right));bottom:max(27px,calc(env(safe-area-inset-bottom) + 15px));display:flex;gap:12px;z-index:6}
-    .control{display:grid;place-items:center;position:relative;width:46px;height:46px;padding:0;border:1px solid rgba(var(--glow),.2);border-radius:50%;background:#10121870;color:var(--metal);backdrop-filter:blur(10px);cursor:pointer;transition:color .25s,border-color .25s,background .25s}
-    .control:hover{color:#fff;border-color:rgba(var(--glow),.6);background:#252a347a}.control svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}.control[aria-busy="true"]{opacity:.65}.sound-on,.motion-play{display:none}.control[aria-pressed="true"] .sound-on,.control[aria-pressed="true"] .motion-play{display:block}.control[aria-pressed="true"] .sound-off,.control[aria-pressed="true"] .motion-pause{display:none}
+    .world{--light:.045;--bloom:0;--pulse:0;--sweep:12%;--sweep-strength:.2;position:relative;isolation:isolate;width:100%;height:100svh;height:100dvh;min-height:280px;overflow:hidden;background:var(--ink)}
+    .atmosphere,.vignette,.dust,.light-shaft{position:absolute;inset:0;pointer-events:none}
+    .atmosphere{background:radial-gradient(ellipse at 50% 47%,rgba(var(--glow),.14),transparent 56%),radial-gradient(ellipse at 50% 110%,#79502038,transparent 48%);opacity:calc(.14 + var(--bloom)*.86)}
+    .light-shaft{background:conic-gradient(from 169deg at 50% -22%,transparent 0deg,rgba(var(--glow),.035) 6deg,rgba(var(--glow),.09) 11deg,rgba(var(--glow),.035) 16deg,transparent 22deg);opacity:calc(.08 + var(--bloom)*.8);filter:blur(12px)}
+    .halo{position:absolute;width:min(94vw,98dvh);aspect-ratio:1;left:50%;top:47%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,transparent 30%,rgba(var(--glow),.085) 45%,transparent 65%);opacity:calc(.17 + var(--bloom)*.72 + var(--pulse)*.1);filter:blur(20px);pointer-events:none}
+    .coin-stage{position:absolute;width:min(80dvh,70vw,900px);aspect-ratio:1;left:50%;top:47%;transform:translate(-50%,-50%);perspective:1400px;touch-action:none;cursor:grab;z-index:2;border-radius:50%}
+    .coin-stage:active{cursor:grabbing}.poster-wrap,.coin-poster,.coin-sweep,.coin-rim,.coin-canvas{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    .poster-wrap{mask-image:radial-gradient(ellipse closest-side at 49% 48%,#000 87%,transparent 100%);transform-style:preserve-3d;will-change:transform;transition:opacity .8s ease}
+    .coin-poster,.coin-sweep,.coin-rim{object-fit:contain}.coin-rim{filter:brightness(.55) saturate(1.1);opacity:calc(1 - var(--light));mask-image:radial-gradient(circle closest-side at 48.2% 48%,transparent 84%,#000 85%,#000 87%,transparent 89%)}.coin-poster{filter:brightness(var(--light)) saturate(1.08)}
+    .coin-sweep{filter:brightness(.8) saturate(1.1);opacity:var(--sweep-strength);mask-image:linear-gradient(112deg,transparent calc(var(--sweep) - 14%),#000 var(--sweep),transparent calc(var(--sweep) + 14%))}
+    .coin-canvas{opacity:0;transition:opacity .8s ease}.coin-stage.model-ready .coin-canvas{opacity:1}.coin-stage.model-ready .poster-wrap{opacity:0}
+    .threshold{position:absolute;left:50%;top:87%;width:min(68vw,700px);height:1px;transform:translateX(-50%) scaleX(calc(.55 + var(--bloom)*.45));background:linear-gradient(90deg,transparent,rgba(var(--glow),.15) 20%,#eed39599 50%,rgba(var(--glow),.15) 80%,transparent);opacity:calc(.25 + var(--bloom)*.65);box-shadow:0 0 24px 5px rgba(var(--glow),.08);pointer-events:none}
+    .threshold::after{content:"";position:absolute;left:46%;right:46%;top:0;height:1px;background:#fff0c2;box-shadow:0 0 15px 2px #e5aa6555;opacity:calc(.2 + var(--pulse)*.5)}
+    .dust{width:100%;height:100%;z-index:3;opacity:.65}
+    .vignette{z-index:4;background:radial-gradient(ellipse at center,transparent 33%,#0006 88%),linear-gradient(180deg,#0005,transparent 22%,transparent 78%,#0008)}
+    .controls{position:absolute;right:max(28px,env(safe-area-inset-right));bottom:max(27px,calc(env(safe-area-inset-bottom) + 15px));display:flex;gap:10px;z-index:6}
+    .control{display:grid;place-items:center;position:relative;width:46px;height:46px;padding:0;border:1px solid rgba(var(--glow),.16);border-radius:50%;background:#100c0770;color:var(--metal);backdrop-filter:blur(10px);cursor:pointer;transition:color .25s,border-color .25s,background .25s}
+    .control:hover{color:#fff0cb;border-color:rgba(var(--glow),.55);background:#3427187a}.control svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}.control[aria-busy="true"]{opacity:.65}.sound-on,.motion-play{display:none}.control[aria-pressed="true"] .sound-on,.control[aria-pressed="true"] .motion-play{display:block}.control[aria-pressed="true"] .sound-off,.control[aria-pressed="true"] .motion-pause{display:none}
     .sound-control[data-waiting="true"]::after{content:"";position:absolute;right:4px;top:4px;width:4px;height:4px;border-radius:50%;background:var(--metal);box-shadow:0 0 8px var(--metal)}
-    .world[data-motion="paused"] .atmosphere,.world[data-motion="paused"] .halo,.world[data-motion="paused"] .coin-poster{animation-play-state:paused}
-    @keyframes atmosphere{from{opacity:.45;transform:translateX(-1%)}to{opacity:1;transform:translateX(1%)}}
-    @keyframes halo-breath{0%,100%{opacity:.5}50%{opacity:1}}
-    @keyframes coin-arrive{from{opacity:0}to{opacity:1}}
-    @media(max-width:760px){.coin-stage{width:min(109vw,76dvh);top:46%}.halo{width:120vw;top:46%}.orbit{width:115vw;top:46%}.coin-shadow{top:73%;width:58vw}.controls{right:22px;bottom:max(24px,calc(env(safe-area-inset-bottom) + 12px));gap:10px}.control{width:44px;height:44px}.vignette{box-shadow:inset 0 0 18vw 3vw #0007}}
-    @media(max-height:500px) and (orientation:landscape){.coin-stage{width:98dvh;top:49%}.orbit{width:110dvh;top:49%}.coin-shadow{top:91%}.controls{bottom:18px;right:22px}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.coin-poster{opacity:1}}
+    @media(max-width:760px){.coin-stage{width:min(110vw,77dvh);top:46%}.halo{width:130vw;top:46%}.threshold{top:77%;width:70vw}.controls{right:20px;bottom:max(22px,calc(env(safe-area-inset-bottom) + 14px));gap:9px}.control{width:44px;height:44px}.light-shaft{filter:blur(7px)}}
+    @media(max-height:500px) and (orientation:landscape){.coin-stage{width:95dvh;top:48%}.halo{width:110dvh;top:48%}.threshold{top:91%;width:45vw}.controls{right:18px;bottom:17px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.coin-stage{cursor:default}}
   </style>
+  <noscript><style>.world{--light:1;--bloom:.65;--sweep-strength:0}</style></noscript>
 </head>
 <body>
   <main class="world" id="world" aria-label="AURUAH">
     <h1 class="sr-only">AURUAH</h1>
     <div class="atmosphere" aria-hidden="true"></div>
-    <div class="orbit" aria-hidden="true"></div>
+    <div class="light-shaft" aria-hidden="true"></div>
     <div class="halo" aria-hidden="true"></div>
-    <div class="coin-shadow" aria-hidden="true"></div>
-    <div class="coin-stage" id="coin-stage" role="img" aria-label="Au와 AURUAH 양각, RUAH = AURUM 테두리 문구를 담은 코인. 드래그하거나 방향키로 움직이고 Home 키로 정면으로 돌아옵니다." tabindex="0">
-      <img class="coin-poster" id="coin-poster" src="assets/brand/coin-au.webp" width="1254" height="1254" alt="" fetchpriority="high" draggable="false">
+    <div class="threshold" aria-hidden="true"></div>
+    <div class="coin-stage" id="coin-stage" role="img" aria-label="어둠에서 금빛으로 드러나는 AURUAH Au 코인. 드래그하거나 방향키로 회전하고 Home 키로 정면으로 돌아옵니다." tabindex="0">
+      <div class="poster-wrap" id="coin-poster">
+        <img class="coin-poster" src="assets/brand/coin-au.webp" width="1254" height="1254" alt="" fetchpriority="high" draggable="false">
+        <img class="coin-rim" src="assets/brand/coin-au.webp" width="1254" height="1254" alt="" draggable="false">
+        <img class="coin-sweep" src="assets/brand/coin-au.webp" width="1254" height="1254" alt="" draggable="false">
+      </div>
       <canvas class="coin-canvas" id="coin-canvas" aria-hidden="true"></canvas>
     </div>
     <canvas class="dust" id="aura-dust" aria-hidden="true"></canvas>
     <div class="vignette" aria-hidden="true"></div>
     <div class="controls" role="group" aria-label="재생 설정">
+      <button id="replay" type="button" class="control" aria-label="처음부터 다시 보기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 0 5M4 4v6h6"/></svg></button>
       <button id="motion-toggle" type="button" class="control" aria-pressed="false" hidden>
         <svg class="motion-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
         <svg class="motion-play" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7Z"/></svg>
-        <span class="sr-only" id="motion-label">모션 멈추기</span>
+        <span class="sr-only" id="motion-label">연출 일시정지</span>
       </button>
       <button id="sound-toggle" type="button" class="control sound-control" aria-pressed="false" hidden>
         <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4ZM16 9l6 6m0-6-6 6"/></svg>
@@ -72,9 +75,9 @@
       </button>
     </div>
     <p class="sr-only" id="audio-status" role="status"></p>
-    <audio id="gold-audio" src="assets/audio/breath-of-gold.mp3" preload="auto" loop></audio>
+    <audio id="gold-audio" src="assets/audio/threshold-of-gold.mp3" preload="auto" loop></audio>
   </main>
-  <script src="assets/experience.js?v=au2" defer></script>
-  <script type="module" src="assets/brand-scene.js?v=au2"></script>
+  <script src="assets/experience.js?v=teaser1" defer></script>
+  <script type="module" src="assets/brand-scene.js?v=teaser1"></script>
 </body>
 </html>

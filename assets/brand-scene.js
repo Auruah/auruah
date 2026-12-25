@@ -1,43 +1,56 @@
+import {DURATION,sampleReveal} from './reveal-timeline.js';
 const world=document.querySelector('#world');
 const stage=document.querySelector('#coin-stage');
 const poster=document.querySelector('#coin-poster');
 const canvas=document.querySelector('#coin-canvas');
 const dustCanvas=document.querySelector('#aura-dust');
+const player=document.querySelector('#gold-audio');
 const control=document.querySelector('#motion-toggle');
+const replay=document.querySelector('#replay');
 const label=document.querySelector('#motion-label');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const mobile=matchMedia('(max-width: 760px)').matches;
 const ctx=dustCanvas.getContext('2d');
-let width=1,height=1,time=0,last=0,frame=0,paused=reduced.matches,model=null;
+let width=1,height=1,time=0,last=0,frame=0,paused=false,model=null;
 let pointerX=0,pointerY=0,px=0,py=0,turnX=0,turnY=0,drag=null;
 let seed=629;const random=()=>{seed=seed*16807%2147483647;return(seed-1)/2147483646;};
-const particles=Array.from({length:mobile?35:65},()=>({x:random(),y:random(),depth:.2+random()*.8,size:.3+random()*1.25,phase:random()*Math.PI*2,speed:.004+random()*.009}));
+const particles=Array.from({length:mobile?42:76},()=>({angle:random()*Math.PI*2,radius:.43+random()*.5,depth:.2+random()*.8,size:.25+random()*.7,phase:random()*Math.PI*2}));
 const sprite=document.createElement('canvas');sprite.width=sprite.height=32;
 const brush=sprite.getContext('2d');
-if(brush){const glow=brush.createRadialGradient(16,16,0,16,16,16);glow.addColorStop(0,'#edf2ff');glow.addColorStop(.13,'#c4d1e6');glow.addColorStop(.4,'#879ab760');glow.addColorStop(1,'#879ab700');brush.fillStyle=glow;brush.fillRect(0,0,32,32);}
+if(brush){const glow=brush.createRadialGradient(16,16,0,16,16,16);glow.addColorStop(0,'#fff1ca');glow.addColorStop(.13,'#e8bd71');glow.addColorStop(.4,'#c3883560');glow.addColorStop(1,'#b77c2f00');brush.fillStyle=glow;brush.fillRect(0,0,32,32);}
 world.dataset.renderer='image';
 function updateControl(){
-  world.dataset.motion=paused||document.hidden?'paused':'playing';
+  world.dataset.motion=paused||document.hidden?'paused':reduced.matches?'reduced':'playing';
   control.setAttribute('aria-pressed',String(paused));
-  label.textContent=paused?'모션 재생':'모션 멈추기';
+  label.textContent=paused?'연출 재생':'연출 일시정지';
 }
 function draw(){
+  const still=reduced.matches;
+  const cue=sampleReveal(time,still);
+  world.dataset.elapsed=cue.t.toFixed(3);
+  world.dataset.phase=still?'still':cue.t<6?'presence':cue.t<14?'gathering':cue.t<20?'threshold':cue.t<29?'reveal':'awaiting';
+  for(const [name,value] of [['light',cue.light],['bloom',cue.bloom],['pulse',cue.pulse],['sweep-strength',cue.sweepStrength]])world.style.setProperty(`--${name}`,value.toFixed(4));
+  world.style.setProperty('--sweep',`${cue.sweep*100}%`);
   px+=(pointerX-px)*.055;py+=(pointerY-py)*.055;
-  const breath=1+Math.sin(time*.38)*.005;
-  const x=turnX+py*.09+Math.sin(time*.29)*.035;
-  const y=turnY+px*.14+Math.sin(time*.16)*.07;
-  const lift=Math.sin(time*.42)*4;
-  // The approved coin image is the immediate fallback on devices without WebGL.
-  poster.style.transform=`translate3d(${px*7}px,${lift}px,0) rotateX(${-x*57.3}deg) rotateY(${Math.sin(y)*13}deg) rotateZ(${Math.sin(time*.17)*1.2}deg) scale(${breath})`;
-  if(model)model.draw({time,rotationX:x,rotationY:y,breath});
+  const breath=still?1:cue.scale*(1+Math.sin(time*.38)*.003);
+  const x=still?0:turnX+py*.045+Math.sin(time*.29)*.018;
+  const y=still?0:turnY+px*.08+cue.turn+Math.sin(time*.16)*.028;
+  const lift=still?0:Math.sin(time*.42)*2;
+  poster.style.transform=`translate3d(${still?0:px*4}px,${lift}px,0) rotateX(${-x*57.3}deg) rotateY(${y*36}deg) scale(${breath})`;
+  if(model)model.draw({time:still?20:time,rotationX:x,rotationY:y,breath,cue});
   if(!ctx)return;
-  ctx.clearRect(0,0,width,height);ctx.globalCompositeOperation='lighter';
+  ctx.clearRect(0,0,width,height);
+  if(still)return;
+  ctx.globalCompositeOperation='lighter';
+  const extent=Math.min(width,height)*.76;
   for(const p of particles){
-    const yPos=((p.y-time*p.speed)%1+1)%1;
-    const xPos=p.x*width+Math.sin(time*.15+p.phase)*width*.018+px*p.depth*9;
-    const radius=p.size*(1+p.depth)*3;
-    ctx.globalAlpha=(.12+(Math.sin(time*.48+p.phase)+1)*.16)*p.depth;
-    ctx.drawImage(sprite,xPos-radius,yPos*height-radius,radius*2,radius*2);
+    const radius=extent*(p.radius-.14*cue.convergence);
+    const angle=p.angle+Math.sin(time*.1+p.phase)*.035;
+    const xPos=width*.5+Math.cos(angle)*radius+px*p.depth*4;
+    const yPos=height*.47+Math.sin(angle)*radius;
+    const size=p.size*(1+p.depth)*2.4;
+    ctx.globalAlpha=(.06+cue.bloom*.22+cue.pulse*.06)*p.depth*(.65+Math.sin(time*.3+p.phase)*.35);
+    ctx.drawImage(sprite,xPos-size,yPos-size,size*2,size*2);
   }
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
 }
@@ -45,7 +58,12 @@ function tick(now){
   frame=0;if(paused||document.hidden)return;
   if(!last)last=now;
   const delta=now-last;
-  if(delta>=1000/(mobile?30:45)){time+=Math.min(delta/1000,.08);last=now;draw();}
+  if(delta>=1000/(reduced.matches?10:mobile?30:45)){
+    // Audio is the master clock whenever it is playing. Muted/blocked browsers
+    // still receive the entire visual story, without an empty loading screen.
+    time=!player.paused&&!player.seeking?player.currentTime:(time+Math.min(delta/1000,.15))%DURATION;
+    last=now;draw();
+  }
   frame=requestAnimationFrame(tick);
 }
 function schedule(){
@@ -59,45 +77,49 @@ function resize(){
   model?.resize(stage.clientWidth,stage.clientHeight);schedule();
 }
 new ResizeObserver(resize).observe(world);
-control.addEventListener('click',()=>{paused=!paused;schedule();});
-reduced.addEventListener('change',()=>{paused=reduced.matches;schedule();});
+control.addEventListener('click',()=>{paused=!paused;document.dispatchEvent(new CustomEvent('auruah:pause',{detail:{paused}}));schedule();});
+replay.addEventListener('click',()=>{time=0;turnX=turnY=0;paused=false;document.dispatchEvent(new CustomEvent('auruah:replay'));schedule();});
+document.addEventListener('auruah:audio-sync',event=>{
+  if(event.detail.first)time=0;
+  player.currentTime=time%DURATION;
+  draw();
+});
+reduced.addEventListener('change',schedule);
 document.addEventListener('visibilitychange',schedule);
 world.addEventListener('pointermove',event=>{
-  if(paused||event.pointerType==='touch')return;
+  if(paused||reduced.matches||event.pointerType==='touch')return;
   pointerX=event.clientX/width*2-1;pointerY=event.clientY/height*2-1;
 },{passive:true});
 world.addEventListener('pointerleave',()=>{pointerX=pointerY=0;});
 stage.addEventListener('pointerdown',event=>{
-  if(!event.isPrimary||event.button!==0)return;
+  if(!event.isPrimary||event.button!==0||reduced.matches)return;
   drag={x:event.clientX,y:event.clientY,turnX,turnY,id:event.pointerId};stage.setPointerCapture(event.pointerId);
 });
 stage.addEventListener('pointermove',event=>{
   if(!drag||drag.id!==event.pointerId)return;
-  turnY=Math.max(-1.15,Math.min(1.15,drag.turnY+(event.clientX-drag.x)*.006));
-  turnX=Math.max(-.65,Math.min(.65,drag.turnX+(event.clientY-drag.y)*.005));
+  turnY=Math.max(-.8,Math.min(.8,drag.turnY+(event.clientX-drag.x)*.004));
+  turnX=Math.max(-.5,Math.min(.5,drag.turnX+(event.clientY-drag.y)*.004));
   if(paused)draw();
 },{passive:true});
 const endDrag=()=>{drag=null;};
 stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);stage.addEventListener('lostpointercapture',endDrag);
 stage.addEventListener('keydown',event=>{
-  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(event.key))return;
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(event.key)||reduced.matches)return;
   event.preventDefault();
   if(event.key==='Home'){turnX=turnY=0;}
-  else if(event.key==='ArrowLeft')turnY=Math.max(-1.15,turnY-.15);
-  else if(event.key==='ArrowRight')turnY=Math.min(1.15,turnY+.15);
-  else turnX=Math.max(-.65,Math.min(.65,turnX+(event.key==='ArrowUp'?-.1:.1)));
+  else if(event.key==='ArrowLeft')turnY=Math.max(-.8,turnY-.12);
+  else if(event.key==='ArrowRight')turnY=Math.min(.8,turnY+.12);
+  else turnX=Math.max(-.5,Math.min(.5,turnX+(event.key==='ArrowUp'?-.1:.1)));
   if(paused)draw();
 });
-control.hidden=false;resize();
-function showPoster(){
-  model=null;stage.classList.remove('model-ready');world.dataset.renderer='image';schedule();
-}
+control.hidden=replay.hidden=false;resize();
+function showPoster(){model=null;stage.classList.remove('model-ready');world.dataset.renderer='image';schedule();}
 canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();showPoster();});
 async function loadModel(){
   try{
     const context=canvas.getContext('webgl2',{alpha:true,antialias:!mobile,powerPreference:'low-power'});
     if(!context)return;
-    const {createCoinModel}=await import('./minted-coin.js?v=au2');
+    const {createCoinModel}=await import('./minted-coin.js?v=teaser1');
     const view=await createCoinModel(canvas,context,mobile);
     if(context.isContextLost())return;
     model=view;model.resize(stage.clientWidth,stage.clientHeight);draw();

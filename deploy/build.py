@@ -7,10 +7,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC_FILES = (
     "index.html", "CNAME", ".nojekyll",
-    "assets/brand-scene.js", "assets/minted-coin.js", "assets/experience.js",
+    "assets/reveal-timeline.js", "assets/brand-scene.js", "assets/minted-coin.js", "assets/experience.js",
     "assets/vendor/three.module.js", "assets/vendor/three.core.js",
     "assets/vendor/THREE-LICENSE.txt",
-    "assets/audio/breath-of-gold.mp3",
+    "assets/audio/threshold-of-gold.mp3",
     "assets/brand/coin-au.webp", "assets/brand/au-mark.svg",
 )
 
