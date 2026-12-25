@@ -30,7 +30,7 @@ Three.js 공식 npm 패키지 0.188.0의 코어와 GLTFLoader, BufferGeometryUti
 
 ## Au coin homepage
 
-The current homepage uses the approved Au / AURUAH coin artwork, the repeating RUAH = AURUM rim inscription, and a locally constructed Three.js coin body with reeded edges. The artwork is mapped onto the face to preserve its lettering and surface detail. The default presentation is gray/silver (`data-metal="silver"` on the HTML root); `gold` retains the original artwork colors.
+The current homepage uses the approved Au / AURUAH coin artwork, the repeating RUAH = AURUM rim inscription, and a locally constructed Three.js coin body with reeded edges. The artwork is mapped onto the face to preserve its lettering and surface detail. The presentation is gold (`data-metal="gold"` on the HTML root), retaining the approved artwork colors and a gold 3D rim.
 
 The approved artwork is `assets/brand/coin-au.webp`. WebGL-capable devices render the local coin mesh; other devices display the same artwork with CSS perspective motion. Drag and arrow keys tilt the coin, Home resets its orientation. Motion respects reduced-motion preferences. Audio attempts autoplay, falls back to the first user interaction when blocked, and retains manual mute for the page session.
 
